@@ -10,9 +10,9 @@ public class CreatePolicyRequest {
     //what i want the frontend request to give me
     private String description;
     
-    @NotNull
+    /*@NotNull
     @DecimalMin("0.01")
-    private BigDecimal monthlyPremium;
+    private BigDecimal monthlyPremium;*/
     
     @NotNull
     private LocalDate startDate;
@@ -30,11 +30,10 @@ public class CreatePolicyRequest {
     private Long productId;
     
     //constructor
-    public CreatePolicyRequest(String description, BigDecimal monthlyPremium, 
-                            LocalDate startDate, LocalDate endDate, 
+    public CreatePolicyRequest(String description, LocalDate startDate, LocalDate endDate, 
                            Long clientId, Long vehicleId, Long productId){
         this.description = description;
-        this.monthlyPremium = monthlyPremium;
+        //this.monthlyPremium = monthlyPremium;
         this.startDate = startDate;
         this.endDate = endDate;
         this.clientId = clientId;
@@ -51,23 +50,23 @@ public class CreatePolicyRequest {
         this.description = description; 
     }
     
-    public void setMonthlyPremium(BigDecimal monthlyPremium){
+    /*public void setMonthlyPremium(BigDecimal monthlyPremium){
         if(monthlyPremium ==null || monthlyPremium.compareTo(BigDecimal.ZERO) <=0){
             throw new IllegalArgumentException("Premium cannot be negative");
         }
         this.monthlyPremium = monthlyPremium; 
-    }
+    }*/
 
     public void setStartDate(LocalDate startDate){
-        if(startDate==null || startDate.getYear() <=1885){
-            throw new IllegalArgumentException("Start date cannot be older than year 1885");
+        if(startDate==null || startDate.compareTo(LocalDate.now()) <0){
+            throw new IllegalArgumentException("Start date cannot be older than " + LocalDate.now());
         }
         this.startDate = startDate;
     }
     
     public void setEndDate(LocalDate endDate){
         if(startDate==null || endDate==null || endDate.compareTo(startDate) <= 0){
-            throw new IllegalArgumentException("End date cannot be after the Start date " + startDate);
+            throw new IllegalArgumentException("End date must be after the Start date " + startDate);
         }
         this.endDate = endDate;
     }
@@ -91,9 +90,9 @@ public class CreatePolicyRequest {
         return description; 
     }
     
-    public BigDecimal getMonthlyPremium(){
+    /*public BigDecimal getMonthlyPremium(){
         return monthlyPremium; 
-    }
+    }*/
     
     public LocalDate getStartDate(){
         return startDate; 

@@ -1,6 +1,7 @@
 package com.example.my_insurance.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,14 +33,17 @@ public class PolicyService {
     private final ProductRepository productRepository;
     private final VehicleRepository vehicleRepository;
     private final InsurancePolicyRepository policyRepository;
+    private final PremiumCalculationService pcs;
     
     //constructor
     public PolicyService(ClientRepository clientRepository, ProductRepository productRepository,
-                        VehicleRepository vehicleRepository,InsurancePolicyRepository policyRepository){
+                        VehicleRepository vehicleRepository,InsurancePolicyRepository policyRepository,
+                        PremiumCalculationService pcs){
         this.clientRepository = clientRepository;
         this.productRepository = productRepository;
         this.vehicleRepository = vehicleRepository;
         this.policyRepository = policyRepository;
+        this.pcs = pcs;
     }
     
     public PolicyResponse makePolicyResponse(InsurancePolicy policy){
@@ -85,11 +89,12 @@ public class PolicyService {
         if (request == null) {
             throw new BusinessRuleException("Request cannot contain null");
         }
-        if (request.getMonthlyPremium() == null || request.getMonthlyPremium().compareTo(BigDecimal.ZERO) <= 0) {
+        /*if (request.getMonthlyPremium() == null || request.getMonthlyPremium().compareTo(BigDecimal.ZERO) <= 0) {
             throw new BusinessRuleException("Premium must be greater than 0");
-        }
+        }*/
         //year validity was never checked, cause i dont use setters
-        if (request.getStartDate().getYear() <= 1885 || request.getStartDate() == null || request.getEndDate() == null ||
+        if (request.getStartDate() == null || request.getEndDate() == null ||
+            request.getStartDate().compareTo(LocalDate.now()) <0 ||
             request.getEndDate().compareTo(request.getStartDate()) <= 0) {
             throw new BusinessRuleException("Invalid dates");
         }
@@ -119,10 +124,10 @@ public class PolicyService {
         }
         
         //make the new policy with the request fields
-        //NOTE-TO-SELF: not trust the user input for policy price, we use the base premium 
-        //Later I can add factors in order to make a more sophisticated calculations
+        BigDecimal calculatedMonthlyPremium = pcs.calculateMonthlyPremium(p, v, request.getStartDate());
+        
         InsurancePolicy policy= new InsurancePolicy(generatePolicyNumber(), 
-            request.getDescription(), PolicyStatus.PENDING, p.getBasePremium(),
+            request.getDescription(), PolicyStatus.PENDING, calculatedMonthlyPremium,
                 request.getStartDate(),request.getEndDate(),
                     c,p,v);
  
