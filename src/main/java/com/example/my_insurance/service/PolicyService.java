@@ -85,13 +85,12 @@ public class PolicyService {
     //CREATE A NEW POLICY
     @Transactional
     public PolicyResponse createPolicy(CreatePolicyRequest request){
+        
         //validate request correctness first and then check the DB
         if (request == null) {
             throw new BusinessRuleException("Request cannot contain null");
         }
-        /*if (request.getMonthlyPremium() == null || request.getMonthlyPremium().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BusinessRuleException("Premium must be greater than 0");
-        }*/
+
         //year validity was never checked, cause i dont use setters
         if (request.getStartDate() == null || request.getEndDate() == null ||
             request.getStartDate().compareTo(LocalDate.now()) <0 ||
@@ -119,11 +118,13 @@ public class PolicyService {
         if(!p.isActive()){
             throw new BusinessRuleException("Product "+ request.getProductId() + " is not active"); //400
         }
+        
+        //if client doesnt own vehicle throw exception
         if( !v.getClient().getClientId().equals(c.getClientId()) ) {
             throw new BusinessRuleException("Client "+ request.getClientId() + " does not own Vehicle "+ request.getVehicleId()); //400
         }
         
-        //make the new policy with the request fields
+        //MAKE the new policy with the request fields
         BigDecimal calculatedMonthlyPremium = pcs.calculateMonthlyPremium(p, v, request.getStartDate());
         
         InsurancePolicy policy= new InsurancePolicy(generatePolicyNumber(), 
@@ -131,7 +132,7 @@ public class PolicyService {
                 request.getStartDate(),request.getEndDate(),
                     c,p,v);
  
-        //save the new policy in the DB and store it
+        //SAVE the new policy in the DB and store it
         InsurancePolicy saved = policyRepository.save(policy);
 
         return makePolicyResponse(saved);

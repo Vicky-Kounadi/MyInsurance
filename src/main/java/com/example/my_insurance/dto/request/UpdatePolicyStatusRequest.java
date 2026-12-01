@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 
 public class UpdatePolicyStatusRequest {
     //what i want the frontend request to give me
-    @NotNull
+    @NotNull(message = "Status is required")
     private PolicyStatus status;
 
     //onstructor

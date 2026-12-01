@@ -1,39 +1,39 @@
 package com.example.my_insurance.dto.request;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public class CreatePolicyRequest {
     //what i want the frontend request to give me
+
+    @Size(max =100, message = "Description cannot be longer than 100 characters")
     private String description;
     
-    /*@NotNull
-    @DecimalMin("0.01")
-    private BigDecimal monthlyPremium;*/
-    
-    @NotNull
+    @NotNull(message = "Start Date is required")
     private LocalDate startDate;
     
-    @NotNull
+    @NotNull(message = "End Date is required")
     private LocalDate endDate;
     
-    @NotNull
+    @NotNull(message = "Client ID is required")
+    @Positive(message = "Client ID must greater than 0")
     private Long clientId;
     
-    @NotNull
+    @NotNull(message = "Vehicle ID is required")
+    @Positive(message = "Vehicle ID must greater than 0")
     private Long vehicleId;
     
-    @NotNull
+    @NotNull(message = "Product ID is required")
+    @Positive(message = "Product ID must greater than 0")
     private Long productId;
     
     //constructor
     public CreatePolicyRequest(String description, LocalDate startDate, LocalDate endDate, 
                            Long clientId, Long vehicleId, Long productId){
         this.description = description;
-        //this.monthlyPremium = monthlyPremium;
         this.startDate = startDate;
         this.endDate = endDate;
         this.clientId = clientId;
@@ -49,13 +49,6 @@ public class CreatePolicyRequest {
     public void setDescription(String description){
         this.description = description; 
     }
-    
-    /*public void setMonthlyPremium(BigDecimal monthlyPremium){
-        if(monthlyPremium ==null || monthlyPremium.compareTo(BigDecimal.ZERO) <=0){
-            throw new IllegalArgumentException("Premium cannot be negative");
-        }
-        this.monthlyPremium = monthlyPremium; 
-    }*/
 
     public void setStartDate(LocalDate startDate){
         if(startDate==null || startDate.compareTo(LocalDate.now()) <0){
@@ -89,10 +82,6 @@ public class CreatePolicyRequest {
     public String getDescription(){
         return description; 
     }
-    
-    /*public BigDecimal getMonthlyPremium(){
-        return monthlyPremium; 
-    }*/
     
     public LocalDate getStartDate(){
         return startDate; 
