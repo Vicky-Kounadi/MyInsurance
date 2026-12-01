@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.stubbing.Answer;
 
 import com.example.my_insurance.dto.request.CreatePolicyRequest;
+import com.example.my_insurance.dto.request.UpdatePolicyStatusRequest;
 import com.example.my_insurance.dto.response.PolicyResponse;
 import com.example.my_insurance.entity.Client;
 import com.example.my_insurance.entity.InsurancePolicy;
@@ -340,6 +342,355 @@ public class PolicyServiceTest{
         verify(policyRepository, never()).save(any(InsurancePolicy.class));
     }
     
+    
+    /************************************************************************************/
+    
+    private InsurancePolicy createInsurancePolicy(Client c, Vehicle v, Product p){
+        return new InsurancePolicy("IP-12345", null, PolicyStatus.PENDING, 
+                                    new BigDecimal("105.00"), LocalDate.of(2026, 12, 31),
+                                    LocalDate.of(2027, 12, 31), c, p, v);
+    }
+
+    //POLICY BY NUMBER FOUND SUCCESS
+    @Test
+    void shouldFindByPolicyNumber(){
+         //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        InsurancePolicy ip = createInsurancePolicy(c, v, p);
+
+        //i tell the mock that it should know that policy number "IP-12345" exists
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of(ip));
+        
+        //i call the method
+        PolicyResponse response = srv.getPolicyByNumber("IP-12345");
+
+        //i check
+        assertNotNull(response);
+        assertEquals(ip.getPolicyNumber(), response.getPolicyNumber());
+        
+        //i verify the method was called
+        verify(policyRepository, times(1)).findByPolicyNumber("IP-12345");
+         
+    }
+    
+    //POLICY BY NUMBER DOESNT EXIST
+    @Test
+    void shouldThrowSearchExceptionPolicyNumberNotExist(){
+        //i tell the mock that it should know that policy number "IP-12345" doesnt exist
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of());
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.getPolicyByNumber("IP-12345")
+        );
+         
+    }
+    
+    /************************************************************************************/
+    
+    //ALL POLICIES FOUND SUCCESS
+    @Test
+    void shouldFindAllPolicies(){
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p1 = createProduct();
+        p1.setProductId(1L);
+        
+        Product p2 = createProduct();
+        p2.setProductId(2L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        
+        InsurancePolicy ip1 = createInsurancePolicy(c, v, p1);
+        InsurancePolicy ip2 = createInsurancePolicy(c, v, p2);
+        ip2.setPolicyNumber("IP-98765");
+
+        //i tell the mock that it should know that policies exists
+        when(policyRepository.findAll()).thenReturn(List.of(ip1, ip2));
+        
+        //i call the method
+        List<PolicyResponse> responseList = srv.getAllPolicies();
+
+        //i check
+        assertNotNull(responseList);
+        assertEquals(2, responseList.size());
+        assertEquals(ip1.getPolicyNumber(), responseList.get(0).getPolicyNumber());
+        assertEquals(ip2.getPolicyNumber(), responseList.get(1).getPolicyNumber());
+        
+        //i verify the method was called
+        verify(policyRepository, times(1)).findAll();
+         
+    }
+    
+    //NO POLICIES EXIST
+    @Test
+    void shouldThrowSearchExceptionNoPoliciesExist(){
+        //i tell the mock that it should know that policies dont exist
+        when(policyRepository.findAll()).thenReturn(List.of());
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.getAllPolicies()
+        );
+         
+    }
+
+    /************************************************************************************/
+    
+    //POLICIES BY CLIENTID FOUND SUCCESS
+    @Test
+    void shouldFindPoliciesByClientId(){
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p1 = createProduct();
+        p1.setProductId(1L);
+        
+        Product p2 = createProduct();
+        p2.setProductId(2L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        
+        InsurancePolicy ip1 = createInsurancePolicy(c, v, p1);
+        InsurancePolicy ip2 = createInsurancePolicy(c, v, p2);
+        ip2.setPolicyNumber("IP-98765");
+
+        //i tell the mock that it should know that client exists and policies exists
+        when(clientRepository.existsById(1L)).thenReturn(true);
+        when(policyRepository.findByClient_clientId(1L)).thenReturn(List.of(ip1, ip2));
+        
+        //i call the method
+        List<PolicyResponse> responseList = srv.getPoliciesByClient(1L);
+
+        //i check
+        assertNotNull(responseList);
+        assertEquals(2, responseList.size());
+        assertEquals(1L, responseList.get(0).getClient().getClientId());
+        assertEquals(1L, responseList.get(1).getClient().getClientId());
+        assertEquals(ip1.getPolicyNumber(), responseList.get(0).getPolicyNumber());
+        assertEquals(ip2.getPolicyNumber(), responseList.get(1).getPolicyNumber());
+        
+        //i verify the method was called
+        verify(clientRepository, times(1)).existsById(1L);
+        verify(policyRepository, times(1)).findByClient_clientId(1L);
+         
+    }
+    
+    //CLIENT DOESNT EXIST
+    @Test
+    void shouldThrowSearchExceptionClientNotExistPolicies(){
+        //i tell the mock that it should know that client exists and policies exists
+        when(clientRepository.existsById(1L)).thenReturn(false);
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.getPoliciesByClient(1L)
+        );
+         
+    }
+    
+    //NO POLICIES FOR THE CLIENT
+    @Test
+    void shouldThrowSearchExceptionNoPoliciesExistForClient(){
+        //i tell the mock that it should know that policies dont exist
+        when(clientRepository.existsById(1L)).thenReturn(true);
+        when(policyRepository.findByClient_clientId(1L)).thenReturn(List.of());
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.getPoliciesByClient(1l)
+        );
+         
+    }
+
+    /************************************************************************************/
+     
+    //POLICY STATUS FOUND SUCCESS
+    @Test
+    void shouldGetPolicyStatus(){
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        InsurancePolicy ip = createInsurancePolicy(c, v, p);
+
+        //i tell the mock that it should know that policy number "IP-12345" exists
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of(ip));
+        
+        //i call the method
+        PolicyStatus policyStatus = srv.getPolicyStatus("IP-12345");
+
+        //i check
+        assertNotNull(policyStatus);
+        assertEquals(ip.getStatus(), policyStatus);
+        
+        //i verify the method was called
+        verify(policyRepository, times(1)).findByPolicyNumber("IP-12345");
+         
+    }
+    
+    //POLICY BY NUMBER DOESNT EXIST
+    @Test
+    void shouldThrowSearchExceptionPolicyNumberNotExistGetStatus(){
+        //i tell the mock that it should know that policy number "IP-12345" doesnt exist
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of());
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.getPolicyStatus("IP-12345")
+        );
+         
+    }
+
+    
+    /************************************************************************************/
+     
+    private UpdatePolicyStatusRequest createUpdatePolicyStatusRequest(PolicyStatus status){
+        return new UpdatePolicyStatusRequest(status);
+    }
+    
+    //UPDATE POLICY STATUS SUCCESS
+    @Test
+    void shouldUpdatePolicyStatus(){
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        InsurancePolicy ip = createInsurancePolicy(c, v, p);
+
+        UpdatePolicyStatusRequest req= createUpdatePolicyStatusRequest(PolicyStatus.ACTIVE);
+        
+        //i tell the mock that it should know that policy number "IP-12345" exists
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of(ip));
+        
+        //i call the method
+        PolicyResponse response = srv.updatePolicyStatus("IP-12345", req);
+
+        //i check
+        assertNotNull(response);
+        assertEquals(ip.getPolicyNumber(), response.getPolicyNumber());
+        assertEquals(ip.getStatus(), response.getStatus());
+
+        //i verify the method was called
+        verify(policyRepository, times(1)).findByPolicyNumber("IP-12345");
+        verify(policyRepository, times(1)).save(any(InsurancePolicy.class));
+    }
+    
+    //POLICY BY NUMBER DOESNT EXIST
+    @Test
+    void shouldThrowSearchExceptionPolicyNumberNotExistUpdateStatus(){
+        
+        UpdatePolicyStatusRequest req= createUpdatePolicyStatusRequest(PolicyStatus.ACTIVE);
+                
+        //i tell the mock that it should know that policy number "IP-12345" doesnt exist
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of());
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        
+        //i verify the method was called
+        verify(policyRepository, times(1)).findByPolicyNumber("IP-12345");
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+    
+    //NULL REQUEST
+    @Test
+    void shouldThrowBusExceptionUpdateRequestIsNull(){
+        assertThrows(
+            BusinessRuleException.class,
+            () -> srv.updatePolicyStatus("IP-12345", null)
+        );
+        
+       //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+    
+    //NULL STATUS
+    @Test
+    void shouldThrowBusExceptionUpdateStatusIsNull(){
+
+        UpdatePolicyStatusRequest req= createUpdatePolicyStatusRequest(null);
+
+        assertThrows(
+            BusinessRuleException.class,
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+
+    
+    /************************************************************************************/
+    
+    //DELETE POLICY SUCCESS
+    @Test
+    void shouldDeletePolicyStatus(){
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        InsurancePolicy ip = createInsurancePolicy(c, v, p);
+        
+        //i tell the mock that it should know that policy number "IP-12345" exists
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of(ip));
+        
+        //i call the method
+        srv.deletePolicy("IP-12345");
+
+        //i verify the method was called
+        verify(policyRepository, times(1)).findByPolicyNumber("IP-12345");
+        verify(policyRepository, times(1)).delete(any(InsurancePolicy.class));
+    }
+    
+    
+    //POLICY BY NUMBER DOESNT EXIST
+    @Test
+    void shouldThrowSearchExceptionPolicyNumberNotExistDelete(){
+
+        //i tell the mock that it should know that policy number "IP-12345" doesnt exist
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of());
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.deletePolicy("IP-12345")
+        );
+        
+        //i verify the method was called
+        verify(policyRepository, times(1)).findByPolicyNumber("IP-12345");
+        //no save was done / rollback
+        verify(policyRepository, never()).delete(any(InsurancePolicy.class));
+    }
     
     
 }
