@@ -4,14 +4,18 @@ public class ClientResponse {
     private Long clientId;
     private String firstName;
     private String lastName;
+    private String vat;
     private String email;
+    private String phone;
 
     //constuctor
-    public ClientResponse(Long clientId, String firstName, String lastName, String email){
+    public ClientResponse(Long clientId, String firstName, String lastName, String vat, String email, String phone){
         this.clientId = clientId;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.vat = vat;
         this.email = email;
+        this.phone = phone;
     }
 
     //jpa constuctor
@@ -35,6 +39,14 @@ public class ClientResponse {
         this.email = email;
     }
     
+    public void setVat(String vat) {
+        this.vat = vat;
+    }
+    
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+    
     //getters
     public Long getClientId() {
         return clientId;
@@ -50,5 +62,13 @@ public class ClientResponse {
     
     public String getEmail() {
         return email;
+    }
+    
+    public String getPhone() {
+        return phone;
+    }
+    
+    public String getVat() {
+        return vat;
     }
 }

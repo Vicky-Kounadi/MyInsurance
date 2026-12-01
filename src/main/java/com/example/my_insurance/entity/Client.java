@@ -11,6 +11,9 @@ public class Client {
     @Column(name="client_id")
     private Long clientId;
     
+    @Column(name = "vat", nullable = false, unique = true, length = 9)
+    private String vat;
+    
     @Column(name="last_name", nullable=false, length = 50)
     private String lastName;
     
@@ -24,9 +27,10 @@ public class Client {
     private String phone;
 
     //constructor
-    public Client(String lastName, String firstName, String email, String phone){
+    public Client(String lastName, String firstName, String vat, String email, String phone){
         this.lastName = lastName;
         this.firstName = firstName;
+        this.vat = vat;
         this.email = email;
         this.phone = phone;
     }
@@ -37,18 +41,37 @@ public class Client {
 
     //setters
     public void setLastName(String lastName){
+        if (lastName==null || lastName.isBlank()) {
+            throw new IllegalArgumentException("Last name cannot be blank");
+        }
         this.lastName = lastName; 
     }
     
     public void setFirstName(String firstName){
+        if (firstName==null || firstName.isBlank()) {
+            throw new IllegalArgumentException("First name cannot be blank");
+        }
         this.firstName = firstName;
     }
     
+    public void setVat(String vat){
+        if(vat==null || !vat.matches("\\d{9}")){
+            throw new IllegalArgumentException("VAT must be in valid format");
+        }
+        this.vat = vat;
+    }
+    
     public void setEmail(String email){
+        if(email==null || email.isBlank()){
+            throw new IllegalArgumentException("Email cannot be blank");
+        }
         this.email = email;
     }
     
     public void setPhone(String phone){
+        if(phone==null || phone.isBlank()){
+            throw new IllegalArgumentException("Phone cannot be blank");
+        }
         this.phone = phone;
     }
         
@@ -65,6 +88,10 @@ public class Client {
         return firstName; 
     }
     
+    public String getVat(){
+        return vat; 
+    }
+    
     public String getEmail(){
         return email; 
     }
@@ -78,6 +105,7 @@ public class Client {
     public String toString() {
         return "Client => {" +
                 "id='" + clientId + '\'' +
+                ", VAT='" + vat + '\'' +
                 ", lastName='" + lastName + '\'' +
                 ", firstName='" + firstName + '\'' +
                 ", email='" + email + '\'' +
@@ -89,6 +117,5 @@ public class Client {
     //equals and hashcode
     
     //methods
-    //must add a phone number and email checker function and use it in the setters
 }
 

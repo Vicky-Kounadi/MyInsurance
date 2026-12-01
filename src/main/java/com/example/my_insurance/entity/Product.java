@@ -43,10 +43,16 @@ public class Product {
 
     //setters
     public void setProductCode(String productCode){
+        if (productCode==null || productCode.isBlank()) {
+            throw new IllegalArgumentException("Product Code cannot be blank");
+        }
         this.productCode = productCode; 
     }
     
     public void setProductName(String productName){
+        if (productName==null || productName.isBlank()) {
+            throw new IllegalArgumentException("Product Name cannot be blank");
+        }
         this.productName = productName; 
     }
     
@@ -56,7 +62,10 @@ public class Product {
     
     public void setBasePremium(BigDecimal basePremium){
         if(basePremium ==null || basePremium.compareTo(BigDecimal.ZERO) <=0){
-            throw new IllegalArgumentException("Premium cannot be negative");
+            throw new IllegalArgumentException("Premium must be greater than 0");
+        }  
+        if (basePremium.scale() >2 || basePremium.precision() >10) {
+            throw new IllegalArgumentException("Base premium must be precision 10, scale 2");
         }
         this.basePremium = basePremium; 
     }

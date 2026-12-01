@@ -79,19 +79,23 @@ public class InsurancePolicy {
     }
     
     public void setStatus(PolicyStatus status){
+        if(status==null){
+            throw new IllegalArgumentException("Status cannot be null");
+        }
         this.status = status;
     }
     
     public void setMonthlyPremium(BigDecimal monthlyPremium){
         if(monthlyPremium ==null || monthlyPremium.compareTo(BigDecimal.ZERO) <=0){
-            throw new IllegalArgumentException("Premium cannot be negative");
+            throw new IllegalArgumentException("Monthly Premium must be greater than 0");
         }
         this.monthlyPremium = monthlyPremium; 
     }
 
     public void setStartDate(LocalDate startDate){
-        if(startDate==null || startDate.compareTo(LocalDate.now()) <0){
-            throw new IllegalArgumentException("Start date cannot be older than " + LocalDate.now());
+        //check if the new start date violates the rule
+        if(startDate==null || (endDate != null && endDate.compareTo(startDate) <= 0)){
+            throw new IllegalArgumentException("Start date cannot be null");
         }
         this.startDate = startDate;
     }
@@ -104,14 +108,23 @@ public class InsurancePolicy {
     }
         
     public void setClient(Client client){
+        if(client==null){
+            throw new IllegalArgumentException("Client cannot be null");
+        }
         this.client = client;
     }
     
     public void setProduct(Product product){
+        if(product==null){
+            throw new IllegalArgumentException("Product cannot be null");
+        }
         this.product = product;
     }
         
     public void setVehicle(Vehicle vehicle){
+        if(vehicle==null){
+            throw new IllegalArgumentException("Vehicle cannot be null");
+        }
         this.vehicle = vehicle;
     }
         

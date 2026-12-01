@@ -51,16 +51,12 @@ public class CreatePolicyRequest {
     }
 
     public void setStartDate(LocalDate startDate){
-        if(startDate==null || startDate.compareTo(LocalDate.now()) <0){
-            throw new IllegalArgumentException("Start date cannot be older than " + LocalDate.now());
-        }
+        //tags do the check on @Valid
         this.startDate = startDate;
     }
     
     public void setEndDate(LocalDate endDate){
-        if(startDate==null || endDate==null || endDate.compareTo(startDate) <= 0){
-            throw new IllegalArgumentException("End date must be after the Start date " + startDate);
-        }
+        //tags do the check on @Valid
         this.endDate = endDate;
     }
     

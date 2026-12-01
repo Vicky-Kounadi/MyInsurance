@@ -52,7 +52,9 @@ public class PolicyService {
             policy.getClient().getClientId(),
             policy.getClient().getFirstName(),
             policy.getClient().getLastName(),
-            policy.getClient().getEmail()
+            policy.getClient().getVat(),
+            policy.getClient().getEmail(),
+            policy.getClient().getPhone()
         );
         
         VehicleResponse vResponse= new VehicleResponse(
