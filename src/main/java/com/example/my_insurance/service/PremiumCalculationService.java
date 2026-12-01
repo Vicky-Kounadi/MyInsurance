@@ -18,7 +18,7 @@ public class PremiumCalculationService {
     
     public BigDecimal calculateMonthlyPremium(Product p, Vehicle v, LocalDate startDate){
         if(p.getBasePremium()== null || p.getBasePremium().compareTo(BigDecimal.ZERO) <=0){
-            throw new BusinessRuleException("Product base premium cannot be less than 0"); //400
+            throw new BusinessRuleException("Product base premium must be greater than 0"); //400
         }
         
         int vehicleAge = startDate.getYear() - v.getManufacturingYear();

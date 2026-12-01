@@ -18,10 +18,10 @@ Password: (empty)
 
 Insert sample clients (since the implementation for this is not ready yet):
 
-INSERT INTO client (first_name, last_name, email, phone)
+INSERT INTO client (first_name, last_name, vat, email, phone)
 VALUES
-('Vicky', 'Kounadi', 'vk@gmail.com', '6911111111'),
-('Giannis', 'Stagakis', 'gs@hotmail.com', '6922222222');
+('Vicky', 'Kounadi', '123456789', 'vk@gmail.com', '6911111111'),
+('Giannis', 'Stagakis', '987654321', '6922222222');
 
 Insert sample products:
 
@@ -36,8 +36,8 @@ Insert sample vehicles:
 INSERT INTO vehicle
 (registration_number, vin, manufacturer, model, manufacturing_year, client_id)
 VALUES
-('ABC-1234', 'VIN00000000000001', 'SYM', 'Symphony', 2015, 1),
-('DEF-5678', 'VIN00000000000002', 'Opel', 'Agila', 2004, 2);
+('ΑΒΓ-1234', 'VEH00000000000001', 'SYM', 'Symphony', 2015, 1),
+('ΔΕΖ-5678', 'VEH00000000000002', 'Opel', 'Agila', 2004, 2);
 
 Check inserted records:
 
