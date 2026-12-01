@@ -2,8 +2,10 @@ package com.example.my_insurance.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -27,6 +29,8 @@ import com.example.my_insurance.entity.InsurancePolicy;
 import com.example.my_insurance.entity.InsurancePolicy.PolicyStatus;
 import com.example.my_insurance.entity.Product;
 import com.example.my_insurance.entity.Vehicle;
+import com.example.my_insurance.exception.BusinessRuleException;
+import com.example.my_insurance.exception.SearchNotFoundException;
 import com.example.my_insurance.repository.ClientRepository;
 import com.example.my_insurance.repository.InsurancePolicyRepository;
 import com.example.my_insurance.repository.ProductRepository;
@@ -130,5 +134,212 @@ public class PolicyServiceTest{
                 .calculateMonthlyPremium(p, v, req.getStartDate());
     }
 
+    //NULL REQUEST
+    @Test
+    void shouldThrowBusExceptionRequestIsNull(){
+        
+        assertThrows(
+                BusinessRuleException.class,
+                () -> srv.createPolicy(null)
+        );
+        
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+    
+    //INVALID DATES
+    @Test
+    void shouldThrowBusExceptionInvalidDates(){
+        CreatePolicyRequest req = createPolicyRequest(1L, 1L, 1L);
 
+        //null start date
+        req.setStartDate(null);
+        req.setEndDate(LocalDate.of(2027, 12, 31));
+        assertThrows(
+                BusinessRuleException.class,
+                () -> srv.createPolicy(req)
+        );
+        
+        //null end date
+        req.setStartDate(LocalDate.of(2026, 12, 31));
+        req.setEndDate(null);
+        assertThrows(
+                BusinessRuleException.class,
+                () -> srv.createPolicy(req)
+        );
+        
+        //start date before today
+        req.setStartDate(LocalDate.of(2024, 12, 31));
+        req.setEndDate(LocalDate.of(2027, 12, 31));
+        assertThrows(
+                BusinessRuleException.class,
+                () -> srv.createPolicy(req)
+        );
+        
+        //end date before start date
+        req.setStartDate(LocalDate.of(2026, 12, 31));
+        req.setEndDate(LocalDate.of(2020, 12, 31));
+        assertThrows(
+                BusinessRuleException.class,
+                () -> srv.createPolicy(req)
+        );
+        
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+
+    //CLIENT DOESNT EXIST
+    @Test
+    void shouldThrowSearchExceptionClientNotExist(){
+        CreatePolicyRequest req = createPolicyRequest(1L, 1L, 1L);
+
+        //i tell the mock that it should know that client 1 doesnt exist
+        when(clientRepository.findById(1L)).thenReturn(Optional.empty());
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.createPolicy(req)
+        );
+        
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+    
+    //VEHICLE DOESNT EXIST
+    @Test
+    void shouldThrowSearchExceptionVehicleNotExist(){
+        CreatePolicyRequest req = createPolicyRequest(1L, 1L, 1L);
+
+        //i tell the mock that it should know that client 1 doesnt exist
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.empty());
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.createPolicy(req)
+        );
+        
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+    
+    //PRODUCT DOESNT EXIST
+    @Test
+    void shouldThrowSearchExceptionProductNotExist(){
+        CreatePolicyRequest req = createPolicyRequest(1L, 1L, 1L);
+
+        //i tell the mock that it should know that client 1 doesnt exist
+        when(productRepository.findById(1L)).thenReturn(Optional.empty());
+        
+        assertThrows(
+            SearchNotFoundException.class,
+            () -> srv.createPolicy(req)
+        );
+        
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+    
+    //INACTIVE PRODUCT
+    @Test
+    void shouldThrowBusExceptionInactiveProduct(){
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        p.setActive(false);
+        
+        CreatePolicyRequest req = createPolicyRequest(1L, 1L, 1L);
+
+        //i tell mocks what to return
+        when(clientRepository.findById(1L)).thenReturn(Optional.of(c));
+        when(productRepository.findById(1L)).thenReturn(Optional.of(p));
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(v));
+        
+        assertThrows(
+                BusinessRuleException.class,
+                () -> srv.createPolicy(req)
+        );
+    
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+
+    //VEHICLE BELONGS TO ANOTHER CLIENT
+    @Test
+    void shouldThrowBusExceptionVehicleBelongsAnotherClient(){
+        //i create test objects
+        Client c1 = createClient();
+        c1.setClientId(1L);
+        
+        Client c2 = createClient();
+        c2.setClientId(2L);
+        
+        Vehicle v = createVehicle(c1);
+        v.setVehicleId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        
+        CreatePolicyRequest req = createPolicyRequest(2L, 1L, 1L);
+
+        //i tell mocks what to return
+        when(clientRepository.findById(2L)).thenReturn(Optional.of(c2));
+        when(productRepository.findById(1L)).thenReturn(Optional.of(p));
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(v));
+        
+        assertThrows(
+                BusinessRuleException.class,
+                () -> srv.createPolicy(req)
+        );
+    
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+    
+    
+    //MONTHLY PREMIUM CALCULATION FAILS / PROPAGATES EXCEPTION
+    @Test
+    void shouldPremiumCalculationFails(){
+
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        
+        CreatePolicyRequest req = createPolicyRequest(1L, 1L, 1L);
+
+        //i tell mocks what to return
+        when(clientRepository.findById(1L)).thenReturn(Optional.of(c));
+        when(productRepository.findById(1L)).thenReturn(Optional.of(p));
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(v));
+        
+        //i make premium calculation service throw an exception
+        when(pcs.calculateMonthlyPremium(p, v, req.getStartDate()))
+                .thenThrow(new BusinessRuleException("Premium calculation failed"));
+
+        //i keep the exception thrown that is propagated
+        BusinessRuleException exception = assertThrows(
+                BusinessRuleException.class,
+                () -> srv.createPolicy(req)
+        );
+
+        //i check if its the correct exception
+        assertEquals("Premium calculation failed", exception.getMessage());
+    
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+    
+    
+    
 }
