@@ -40,6 +40,13 @@ public class Client {
     }
 
     //setters
+    public void setClientId(Long clientId){
+        if (clientId==null) {
+            throw new IllegalArgumentException("clientId cannot be blank");
+        }
+        this.clientId = clientId; 
+    }
+    
     public void setLastName(String lastName){
         if (lastName==null || lastName.isBlank()) {
             throw new IllegalArgumentException("Last name cannot be blank");

@@ -6,22 +6,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.my_insurance.dto.request.UpdatePolicyStatusRequest;
+import com.example.my_insurance.dto.request.CreatePolicyRequest;
+
 import com.example.my_insurance.dto.response.ClientResponse;
+import com.example.my_insurance.dto.response.PolicyResponse;
+import com.example.my_insurance.dto.response.ProductResponse;
+import com.example.my_insurance.dto.response.VehicleResponse;
+
 import com.example.my_insurance.exception.BusinessRuleException;
 import com.example.my_insurance.exception.SearchNotFoundException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.my_insurance.dto.request.CreatePolicyRequest;
-import com.example.my_insurance.dto.response.PolicyResponse;
-import com.example.my_insurance.dto.response.ProductResponse;
-import com.example.my_insurance.dto.response.VehicleResponse;
 import com.example.my_insurance.entity.Client;
 import com.example.my_insurance.entity.InsurancePolicy;
 import com.example.my_insurance.entity.InsurancePolicy.PolicyStatus;
 import com.example.my_insurance.entity.Product;
 import com.example.my_insurance.entity.Vehicle;
+
 import com.example.my_insurance.repository.ClientRepository;
 import com.example.my_insurance.repository.InsurancePolicyRepository;
 import com.example.my_insurance.repository.ProductRepository;

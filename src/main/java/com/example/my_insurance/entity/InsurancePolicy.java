@@ -72,7 +72,19 @@ public class InsurancePolicy {
     
     //setters
   
-    //PolicyNumber is final, immutable, cannot be changed/set in the future
+    public void setPolicyId(Long policyId){
+        if(policyId==null){
+            throw new IllegalArgumentException("policyId cannot be null");
+        }
+        this.policyId = policyId; 
+    }
+    
+    public void setPolicyNumber(String policyNumber){
+        if(policyNumber==null){
+            throw new IllegalArgumentException("policyNumber cannot be null");
+        }
+        this.policyNumber = policyNumber; 
+    }
     
     public void setDescription(String description){
         this.description = description; 
@@ -190,7 +202,5 @@ public class InsurancePolicy {
     //equals and hashcode
     
     //methods
-    //method to calcuale yearly monthlyPremium
-    //calculate for how Long the cvehicle is insured
 }
 

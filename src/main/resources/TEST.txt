@@ -36,8 +36,8 @@ Insert sample vehicles:
 INSERT INTO vehicle
 (registration_number, vin, manufacturer, model, manufacturing_year, client_id)
 VALUES
-('ΑΒΓ-1234', 'VEH00000000000001', 'SYM', 'Symphony', 2015, 1),
-('ΔΕΖ-5678', 'VEH00000000000002', 'Opel', 'Agila', 2004, 2);
+('ΑΒΕ-1234', 'VEH00000000000001', 'SYM', 'Symphony', 2015, 1),
+('ΖΗΙ-5678', 'VEH00000000000002', 'Opel', 'Agila', 2004, 2);
 
 Check inserted records:
 

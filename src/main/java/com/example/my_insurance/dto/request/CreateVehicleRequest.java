@@ -13,8 +13,8 @@ public class CreateVehicleRequest {
     @NotBlank(message = "Registration Number is required")
     @Size(max =20, message = "Registration Number cannot be longer than 20 characters")
     @Pattern(
-        regexp = "^[Α-Ω]{3}-?\\d{4}$",
-        message = "Registration number must contain exactly 3 Greek letters, followed by 4 digits"
+        regexp = "^[ABEZHIKMNOPTYX]{3}-?\\d{4}$",
+        message = "Registration number must contain exactly 3 allowed Greek letters, followed by 4 digits"
     )
     private String registrationNumber;
     

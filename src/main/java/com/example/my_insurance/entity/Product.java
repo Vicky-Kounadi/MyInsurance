@@ -42,6 +42,13 @@ public class Product {
     }
 
     //setters
+    public void setProductId(Long productId){
+        if (productId==null) {
+            throw new IllegalArgumentException("productId cannot be blank");
+        }
+        this.productId = productId; 
+    }
+    
     public void setProductCode(String productCode){
         if (productCode==null || productCode.isBlank()) {
             throw new IllegalArgumentException("Product Code cannot be blank");

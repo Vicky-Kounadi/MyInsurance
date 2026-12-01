@@ -47,9 +47,16 @@ public class Vehicle {
     }
 
     //setters
+    public void setVehicleId(Long vehicleId){
+        if (vehicleId==null) {
+            throw new IllegalArgumentException("vehicleId cannot be blank");
+        }
+        this.vehicleId = vehicleId; 
+    }
+    
     public void setRegistrationNumber(String registrationNumber){
         if (registrationNumber==null || !registrationNumber.matches("^[ABEZHIKMNOPTYX]{3}-?\\d{4}$")) {
-            throw new IllegalArgumentException("Registration number must contain exactly 3 Greek letters, followed by 4 digits");
+            throw new IllegalArgumentException("Registration number must contain exactly 3 allowed Greek letters, followed by 4 digits");
         }
         this.registrationNumber = registrationNumber; 
     }
