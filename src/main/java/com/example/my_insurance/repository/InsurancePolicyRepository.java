@@ -1,5 +1,6 @@
 package com.example.my_insurance.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -29,4 +30,11 @@ public interface InsurancePolicyRepository extends JpaRepository<InsurancePolicy
     @EntityGraph(attributePaths = {"client", "vehicle", "product"})
     @Query("SELECT policy FROM InsurancePolicy policy")
     List<InsurancePolicy> findAllWithAttributes();
+
+    //bring policies that started before the new end date (run before the new one ends)
+    //bring policies that end after the new start date (still running inside the new)
+    //search by vehicle_id, product_id, status!=CANCELLED, startDate<= [newEnd], endDate>= [newStart]
+    List<InsurancePolicy> findByVehicle_VehicleIdAndProduct_ProductIdAndStatusNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+        Long vehicleId, Long productId, PolicyStatus status, LocalDate newEndDate, LocalDate newStartDate
+    );
 }

@@ -129,6 +129,16 @@ public class PolicyService {
             throw new BusinessRuleException("Client "+ request.getClientId() + " does not own Vehicle "+ request.getVehicleId()); //400
         }
         
+        //if overlapping dates with existing non-cancelled policy for same vehicle, same product
+        List<InsurancePolicy> overlappingPol =
+        policyRepository.findByVehicle_VehicleIdAndProduct_ProductIdAndStatusNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                v.getVehicleId(), p.getProductId(), PolicyStatus.CANCELLED,
+                request.getEndDate(), request.getStartDate()
+        );
+        if ( !overlappingPol.isEmpty() ){
+            throw new BusinessRuleException("This vehicle already has a policy for this product during the requested date span");//404
+        }
+        
         //MAKE the new policy with the request fields
         BigDecimal calculatedMonthlyPremium = pcs.calculateMonthlyPremium(p, v, request.getStartDate());
         
