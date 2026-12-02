@@ -1,5 +1,6 @@
 package com.example.my_insurance.service;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -422,7 +423,7 @@ public class PolicyServiceTest{
     @Test
     void shouldThrowSearchExceptionPolicyNumberNotExist(){
         //i tell the mock that it should know that policy number "IP-12345" doesnt exist
-        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of());
+        when(policyRepository.findWithAttributesByPolicyNumber("IP-12345")).thenReturn(List.of());
         
         assertThrows(
             SearchNotFoundException.class,
@@ -544,7 +545,7 @@ public class PolicyServiceTest{
     void shouldThrowSearchExceptionNoPoliciesExistForClient(){
         //i tell the mock that it should know that policies dont exist
         when(clientRepository.existsById(1L)).thenReturn(true);
-        when(policyRepository.findByClient_clientId(1L)).thenReturn(List.of());
+        when(policyRepository.findWithAttributesByClient_clientId(1L)).thenReturn(List.of());
         
         assertThrows(
             SearchNotFoundException.class,
@@ -683,6 +684,128 @@ public class PolicyServiceTest{
         verify(policyRepository, never()).save(any(InsurancePolicy.class));
     }
 
+    //VALID STATUS CHANGE
+    @Test
+    void shouldUpdatePolicyStatusValidChange(){
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        InsurancePolicy ip = createInsurancePolicy(c, v, p); //PENDING
+        
+        UpdatePolicyStatusRequest req= createUpdatePolicyStatusRequest(null);
+
+        //i tell the mock that it should know that policy number "IP-12345" exists
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of(ip));
+        
+        //PENDING -> ACTIVE
+        ip.setStatus(PolicyStatus.PENDING);
+        req.setStatus(PolicyStatus.ACTIVE);
+        assertDoesNotThrow(
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        assertEquals(PolicyStatus.ACTIVE, ip.getStatus());
+        verify(policyRepository, times(1)).save(ip);
+        
+        //PENDING -> CANCELLED
+        ip.setStatus(PolicyStatus.PENDING);
+        req.setStatus(PolicyStatus.CANCELLED);
+        assertDoesNotThrow(
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        assertEquals(PolicyStatus.CANCELLED, ip.getStatus());
+        verify(policyRepository, times(2)).save(ip);
+        
+        //ACTIVE -> CANCELLED
+        ip.setStatus(PolicyStatus.ACTIVE);
+        req.setStatus(PolicyStatus.CANCELLED);
+        assertDoesNotThrow(
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        assertEquals(PolicyStatus.CANCELLED, ip.getStatus());
+        verify(policyRepository, times(3)).save(ip);
+        
+        //ACTIVE -> ACTIVE -same to same, idempotent-
+        ip.setStatus(PolicyStatus.ACTIVE);
+        req.setStatus(PolicyStatus.ACTIVE);
+        assertDoesNotThrow(
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        assertEquals(PolicyStatus.ACTIVE, ip.getStatus());
+        verify(policyRepository, times(4)).save(ip);
+        
+        //PENDING -> PENDING -same to same, idempotent-
+        ip.setStatus(PolicyStatus.PENDING);
+        req.setStatus(PolicyStatus.PENDING);
+        assertDoesNotThrow(
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        assertEquals(PolicyStatus.PENDING, ip.getStatus());
+        verify(policyRepository, times(5)).save(ip);
+        
+        //CANCELLED -> CANCELLED -same to same, idempotent-
+        ip.setStatus(PolicyStatus.CANCELLED);
+        req.setStatus(PolicyStatus.CANCELLED);
+        assertDoesNotThrow(
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        assertEquals(PolicyStatus.CANCELLED, ip.getStatus());
+        verify(policyRepository, times(6)).save(ip);
+        
+        //TIMES 1-6 ACROSS THE WHOLE TEST
+    }
+    
+    //INVALID STATUS CHANGE
+    @Test
+    void shouldThrowBusExceptionInvalidStatusChange(){
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        InsurancePolicy ip = createInsurancePolicy(c, v, p); //PENDING
+        
+        UpdatePolicyStatusRequest req= createUpdatePolicyStatusRequest(null);
+
+        //i tell the mock that it should know that policy number "IP-12345" exists
+        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of(ip));
+        
+        //ACTIVE -> PENDING
+        ip.setStatus(PolicyStatus.ACTIVE);
+        req.setStatus(PolicyStatus.PENDING);
+        assertThrows(
+            BusinessRuleException.class,
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        
+        //CANCELLED -> PENDING
+        ip.setStatus(PolicyStatus.CANCELLED);
+        req.setStatus(PolicyStatus.PENDING);
+        assertThrows(
+            BusinessRuleException.class,
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        
+        //CANCELLED -> ACTIVE
+        ip.setStatus(PolicyStatus.CANCELLED);
+        req.setStatus(PolicyStatus.ACTIVE);
+        assertThrows(
+            BusinessRuleException.class,
+            () -> srv.updatePolicyStatus("IP-12345", req)
+        );
+        
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
     
     /************************************************************************************/
     
