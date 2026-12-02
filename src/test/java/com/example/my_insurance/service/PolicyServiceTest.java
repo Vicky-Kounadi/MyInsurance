@@ -101,6 +101,9 @@ public class PolicyServiceTest{
         when(vehicleRepository.findById(1L)).thenReturn(Optional.of(v));
         when(pcs.calculateMonthlyPremium(p, v, req.getStartDate()))
                 .thenReturn(new BigDecimal("105.00"));
+        when(policyRepository.findByVehicle_VehicleIdAndProduct_ProductIdAndStatusNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                1L, 1L, PolicyStatus.CANCELLED, req.getEndDate(), req.getStartDate()))
+                .thenReturn(List.of());
 
         /*InsurancePolicy policy = new InsurancePolicy("IP-12345", null, PolicyStatus.PENDING, 
                                                         new BigDecimal("105.00"), req.getStartDate,
@@ -190,6 +193,40 @@ public class PolicyServiceTest{
         verify(policyRepository, never()).save(any(InsurancePolicy.class));
     }
 
+    //OVERLAPPING DATES-PRODUCT-VEHICLE-NOTCANCEL
+    @Test
+    void shouldThrowBusExceptionOverlappingDates(){
+        //i create test objects
+        Client c = createClient();
+        c.setClientId(1L);
+        
+        Product p = createProduct();
+        p.setProductId(1L);
+        
+        Vehicle v = createVehicle(c);
+        v.setVehicleId(1L);
+        InsurancePolicy ip = createInsurancePolicy(c, v, p);
+        
+        CreatePolicyRequest req = createPolicyRequest(1L, 1L, 1L);
+
+        //i tell mocks what to return, these run before the overlap test
+        when(clientRepository.findById(1L)).thenReturn(Optional.of(c));
+        when(productRepository.findById(1L)).thenReturn(Optional.of(p));
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(v));
+        
+        when(policyRepository.findByVehicle_VehicleIdAndProduct_ProductIdAndStatusNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+            1L, 1L, PolicyStatus.CANCELLED, req.getEndDate(), req.getStartDate()))
+        .thenReturn(List.of(ip));
+        
+        assertThrows(
+                BusinessRuleException.class,
+                () -> srv.createPolicy(req)
+        );
+        
+        //no save was done / rollback
+        verify(policyRepository, never()).save(any(InsurancePolicy.class));
+    }
+    
     //CLIENT DOESNT EXIST
     @Test
     void shouldThrowSearchExceptionClientNotExist(){
@@ -366,7 +403,7 @@ public class PolicyServiceTest{
         InsurancePolicy ip = createInsurancePolicy(c, v, p);
 
         //i tell the mock that it should know that policy number "IP-12345" exists
-        when(policyRepository.findByPolicyNumber("IP-12345")).thenReturn(List.of(ip));
+        when(policyRepository.findWithAttributesByPolicyNumber("IP-12345")).thenReturn(List.of(ip));
         
         //i call the method
         PolicyResponse response = srv.getPolicyByNumber("IP-12345");
@@ -376,7 +413,7 @@ public class PolicyServiceTest{
         assertEquals(ip.getPolicyNumber(), response.getPolicyNumber());
         
         //i verify the method was called
-        verify(policyRepository, times(1)).findByPolicyNumber("IP-12345");
+        verify(policyRepository, times(1)).findWithAttributesByPolicyNumber("IP-12345");
          
     }
     
@@ -416,7 +453,7 @@ public class PolicyServiceTest{
         ip2.setPolicyNumber("IP-98765");
 
         //i tell the mock that it should know that policies exists
-        when(policyRepository.findAll()).thenReturn(List.of(ip1, ip2));
+        when(policyRepository.findAllWithAttributes()).thenReturn(List.of(ip1, ip2));
         
         //i call the method
         List<PolicyResponse> responseList = srv.getAllPolicies();
@@ -428,7 +465,7 @@ public class PolicyServiceTest{
         assertEquals(ip2.getPolicyNumber(), responseList.get(1).getPolicyNumber());
         
         //i verify the method was called
-        verify(policyRepository, times(1)).findAll();
+        verify(policyRepository, times(1)).findAllWithAttributes();
          
     }
     
@@ -436,7 +473,7 @@ public class PolicyServiceTest{
     @Test
     void shouldThrowSearchExceptionNoPoliciesExist(){
         //i tell the mock that it should know that policies dont exist
-        when(policyRepository.findAll()).thenReturn(List.of());
+        when(policyRepository.findAllWithAttributes()).thenReturn(List.of());
         
         assertThrows(
             SearchNotFoundException.class,
@@ -469,7 +506,7 @@ public class PolicyServiceTest{
 
         //i tell the mock that it should know that client exists and policies exists
         when(clientRepository.existsById(1L)).thenReturn(true);
-        when(policyRepository.findByClient_clientId(1L)).thenReturn(List.of(ip1, ip2));
+        when(policyRepository.findWithAttributesByClient_clientId(1L)).thenReturn(List.of(ip1, ip2));
         
         //i call the method
         List<PolicyResponse> responseList = srv.getPoliciesByClient(1L);
@@ -484,7 +521,7 @@ public class PolicyServiceTest{
         
         //i verify the method was called
         verify(clientRepository, times(1)).existsById(1L);
-        verify(policyRepository, times(1)).findByClient_clientId(1L);
+        verify(policyRepository, times(1)).findWithAttributesByClient_clientId(1L);
          
     }
     
