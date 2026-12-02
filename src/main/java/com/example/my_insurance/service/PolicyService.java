@@ -247,10 +247,30 @@ public class PolicyService {
         }
         
         InsurancePolicy myPolicy = ps.get(0);
+        
+        //validate status change
+        if( !isValidStatusChange(myPolicy.getStatus(), request.getStatus())){
+            throw new BusinessRuleException("Cannot change policy status from "+ myPolicy.getStatus() + "to " +request.getStatus());//400
+        }
+        
         myPolicy.setStatus(request.getStatus());
         policyRepository.save(myPolicy);
         
         return makePolicyResponse(myPolicy);
+    }
+    
+    private boolean isValidStatusChange(PolicyStatus curStatus, PolicyStatus newStatus){
+        //FORBIDEN: ACTIVE -> PENDING
+        //          CANCELLED -> PENDING
+        //          CANCELLED -> ACTIVE  -must cretae new one-
+        
+        if((curStatus==PolicyStatus.ACTIVE && newStatus==PolicyStatus.PENDING)
+            || (curStatus==PolicyStatus.CANCELLED && newStatus==PolicyStatus.PENDING)
+            || (curStatus==PolicyStatus.CANCELLED && newStatus==PolicyStatus.ACTIVE)){
+                
+            return false;
+        }
+        return true;  
     }
     
     //DELETE POLICY BY NUMBER

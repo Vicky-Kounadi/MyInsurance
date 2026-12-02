@@ -205,6 +205,7 @@ public class PolicyServiceTest{
         
         Vehicle v = createVehicle(c);
         v.setVehicleId(1L);
+        
         InsurancePolicy ip = createInsurancePolicy(c, v, p);
         
         CreatePolicyRequest req = createPolicyRequest(1L, 1L, 1L);
