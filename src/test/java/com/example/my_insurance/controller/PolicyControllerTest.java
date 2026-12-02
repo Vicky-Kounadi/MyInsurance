@@ -112,6 +112,32 @@ public class PolicyControllerTest {
 
     }
 
+    //NOT CREATE POLICY TYPO IN REQUEST 400
+    @Test
+    void shouldReturn400WhenCreatePolicyTypoRequest() throws Exception {
+
+        //i send HTTP request and check response
+        //https://www.mentornxt.com/learn/java/testing-and-code-quality/testing-spring-applications/spring-controller-validation-tests
+        ResultActions response= mockMvc.perform(post("/api/policies")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString("""
+                                                        {
+                                                            "description": "Test policy",
+                                                            "startDate": "not",
+                                                            "endDate": "2027-12-10",
+                                                            "clientId": 1,
+                                                            "vehicleId": 1,
+                                                            "productId": 1
+                                                        }
+            """)));
+          
+        response.andDo(print());  
+        response.andExpect(status().isBadRequest());
+        
+        //i check that service was never called
+        verify(srv, never()).createPolicy(any(CreatePolicyRequest.class));
+    }
+
     /************************************************************************************/
 
     //GET POLICY BY NUMBER SUCCESS 200 
@@ -429,6 +455,27 @@ public class PolicyControllerTest {
         //i check that service was called
         verify(srv, times(1)).updatePolicyStatus(eq("IP-12345"), any(UpdatePolicyStatusRequest.class));
 
+    }
+    
+    //NOT UPDATE POLICY TYPO IN REQUEST 400
+    @Test
+    void shouldReturn400WhenUpdateStatusTypoRequest() throws Exception {
+
+        //i send HTTP request and check response
+        //https://www.mentornxt.com/learn/java/testing-and-code-quality/testing-spring-applications/spring-controller-validation-tests
+        ResultActions response= mockMvc.perform(patch("/api/policies/IP-12345/status")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString("""
+                                                        {
+                                                            "status": "ACTIV-A",
+                                                        }
+            """)));
+          
+        response.andDo(print());  
+        response.andExpect(status().isBadRequest());
+        
+        //i check that service was never called
+        verify(srv, never()).updatePolicyStatus(eq("IP-12345"), any(UpdatePolicyStatusRequest.class));
     }
     
     /************************************************************************************/
