@@ -151,9 +151,12 @@ public class PolicyService {
     }
     
     //GET POLICY BY NUMBER
-    @Transactional(readOnly = true)
     public PolicyResponse getPolicyByNumber(String policyNumber) {
-        List<InsurancePolicy> ps = policyRepository.findByPolicyNumber(policyNumber);
+        
+        //use the find with Entity Graph cause i need the joined attrobutes for makePolicyResponse
+        List<InsurancePolicy> ps = policyRepository.findWithAttributesByPolicyNumber(policyNumber);
+        //List<InsurancePolicy> ps = policyRepository.findByPolicyNumber(policyNumber);
+        
         //no policies
         if (ps.isEmpty()) {
             throw new SearchNotFoundException("Policy " +policyNumber+ " not found");//404
@@ -163,9 +166,12 @@ public class PolicyService {
     }
     
     //GET ALL POLICIES
-    @Transactional(readOnly = true)
     public List<PolicyResponse> getAllPolicies() {
-        List<InsurancePolicy> policies = policyRepository.findAll();
+        
+        //use the find with Entity Graph cause i need the joined attrobutes for makePolicyResponse
+        List<InsurancePolicy> policies = policyRepository.findAllWithAttributes();
+        //List<InsurancePolicy> policies = policyRepository.findAll();
+        
         //no policies
         if (policies.isEmpty()) {
             throw new SearchNotFoundException("No policies found");//404
@@ -181,17 +187,16 @@ public class PolicyService {
     }
 
     //GET POLICIES BY CLIENT
-    //LazyInitalizatioException: make response tries to access clients and vehicle and i have lazy fetching
-    //could cause n+1 problem if eg multiple vehicles
-    //better update to JOIN FETCH in JSQL
-    @Transactional(readOnly = true)
     public List<PolicyResponse> getPoliciesByClient(Long clientId) {
         //check if client exists
         if (!clientRepository.existsById(clientId)) {
             throw new SearchNotFoundException("Client " +clientId +" not found");//404
         }
     
-        List<InsurancePolicy> policies = policyRepository.findByClient_clientId(clientId);
+        //use the find with Entity Graph cause i need the joined attrobutes for makePolicyResponse
+        List<InsurancePolicy> policies = policyRepository.findWithAttributesByClient_clientId(clientId);
+        //List<InsurancePolicy> policies = policyRepository.findByClient_clientId(clientId);
+        
         //no policies
         if (policies.isEmpty()) {
             throw new SearchNotFoundException("Client has no policies");//404

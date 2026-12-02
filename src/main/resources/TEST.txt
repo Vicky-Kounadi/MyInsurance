@@ -21,7 +21,7 @@ Insert sample clients (since the implementation for this is not ready yet):
 INSERT INTO client (first_name, last_name, vat, email, phone)
 VALUES
 ('Vicky', 'Kounadi', '123456789', 'vk@gmail.com', '6911111111'),
-('Giannis', 'Stagakis', '987654321', '6922222222');
+('Giannis', 'Stagakis', '987654321', 'gs@yahoo.com', '6922222222');
 
 Insert sample products:
 
