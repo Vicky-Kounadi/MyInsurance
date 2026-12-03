@@ -1,31 +1,20 @@
 package com.myinsurance.hibernate.entity;
 
-//import jakarta.persistence.*;
+//Same as Spring but NO ANNOTATIONS/TAGS - HIBERNATE Client.hbm.xml does their job
+//This is your usual Java object/class
 
-//same as spring but NO ANNOTATIONS/TAGS - HIBERNATE Client.hbm.xml does their job
-
-//@Entity
-//@Table(name="client")
 public class Client {
     
-    //@Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
-    //@Column(name="client_id")
     private Long clientId;
     
-    //@Column(name = "vat", nullable = false, unique = true, length = 9)
     private String vat;
     
-    //@Column(name="last_name", nullable=false, length = 50)
     private String lastName;
     
-    //@Column(name="first_name", nullable=false, length = 50)
     private String firstName;
     
-    //@Column(name="email", nullable=false, unique=true, length = 100)
     private String email;
     
-    //@Column(name="phone", nullable=false, length = 20)
     private String phone;
 
     //constructor

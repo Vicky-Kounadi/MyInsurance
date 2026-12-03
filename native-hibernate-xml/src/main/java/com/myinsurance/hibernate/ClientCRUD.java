@@ -14,10 +14,21 @@ public class ClientCRUD {
     
     public static void main(String[] args){
       
-        //CREATE NEW CLIENT
         try{
-            createClient("Vicky", "Kounadi", "123456789", "vk@gmail.com", "6911111111");
-        }
+            //CREATE NEW CLIENT
+            createClient("Kounadi", "Vicky", "123456789", "vk@gmail.com", "6911111111");
+        
+            //GET CLIENT
+            getClient(1L);
+            
+            //UPDATE CLIENT
+            updateClient(1L, "2297011111");
+            getClient(1L);
+            
+            //DELETE CLIENT
+            deleteClient(1L);
+            
+            }
         finally{
             //7.Close session factory
             HibernateUtil.shutDown();
@@ -41,7 +52,7 @@ public class ClientCRUD {
             ses.persist(c);
             trans.commit();
             
-            System.out.println("Client created successfully");
+            System.out.println("Client created successfully!");
         }
         //5.If failure throw exception - rollback transaction'
         //Hibernate only throws RuntimeExceptions
@@ -50,7 +61,7 @@ public class ClientCRUD {
             if (trans!= null && trans.isActive()){
                 trans.rollback();
             }
-            throw new RuntimeException("Something went wrong "+ exc);
+            throw new RuntimeException("Something went wrong in create "+ exc);
         }
         //6.Close session for all cases
         finally{
@@ -59,7 +70,82 @@ public class ClientCRUD {
     
     }
 
+    public static void getClient(Long cId){
 
+        Session ses= sf.openSession();
+
+        try{
+            Client c= ses.get(Client.class, cId);
+            
+            System.out.println("Client found successfully:");
+            System.out.println("ID: " + c.getClientId());
+            System.out.println("First Name: " + c.getFirstName());
+            System.out.println("Last Name: " + c.getLastName());
+            System.out.println("VAT: " + c.getVat());
+            System.out.println("Email: " + c.getEmail());
+            System.out.println("Phone: " + c.getPhone());
+        }
+        catch(RuntimeException exc){
+            throw new RuntimeException("Something went wrong in getting"+ exc);
+        }
+        finally{
+            ses.close();
+        }
+    
+    }
+    
+    public static void updateClient(Long cId, String newPhone){
+
+        Session ses= sf.openSession();
+        
+        Transaction trans= ses.beginTransaction();
+
+        try{
+            Client c= ses.get(Client.class, cId);
+            
+            c.setPhone(newPhone);
+            
+            trans.commit();
+            System.out.println("Client updated successfully!");
+        }
+        catch(RuntimeException exc){
+            if (trans!= null && trans.isActive()){
+                trans.rollback();
+            }
+            throw new RuntimeException("Something went wrong in updating"+ exc);
+        }
+        finally{
+            ses.close();
+        }
+    
+    }
+    
+    public static void deleteClient(Long cId){
+
+        Session ses= sf.openSession();
+        
+        Transaction trans= ses.beginTransaction();
+
+        try{
+            Client c= ses.get(Client.class, cId);
+            
+            ses.remove(c);
+            
+            trans.commit();
+            System.out.println("Client deleted successfully!");
+        }
+        catch(RuntimeException exc){
+            if (trans!= null && trans.isActive()){
+                trans.rollback();
+            }
+            throw new RuntimeException("Something went wrong in deleting"+ exc);
+        }
+        finally{
+            ses.close();
+        }
+    
+    }
+    
 }
 
 
