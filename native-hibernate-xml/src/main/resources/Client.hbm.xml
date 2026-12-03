@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+        
+<hibernate-mapping>
+
+    //what i do in sping on top with @Column
+
+    <!--    table-class -->
+    <class  name="com.myinsurance.hibernate.entity.Client"
+            table="client">
+    </class>
+
+    <!--    fields-columns  -->
+
+    <!--    primary key id  -->
+    <id name="clientId" 
+        column="client_id" 
+        type="long">
+        <generator class="identity"/>
+    </id>
+
+    <!--    other columns  -->
+    <property name="vat" 
+            column="vat" 
+            type="string"
+            not-null="true"
+            unique="true" 
+            length="9"/>
+    </property>
+
+    <property name="lastName" 
+            column="last_name" 
+            type="string"
+            not-null="true"
+            length="50"/>
+    </property>
+
+    <property name="firstName" 
+            column="first_name" 
+            type="string"
+            not-null="true"
+            length="50"/>
+    </property>
+
+    <property name="email" 
+            column="email" 
+            type="string"
+            not-null="true"
+            unique="true" 
+            length="100"/>
+    </property>
+
+    <property name="phone" 
+        column="phone" 
+        type="string"
+        not-null="true" 
+        length="20"/>
+    </property>
+
+
+</hibernate-mapping>
