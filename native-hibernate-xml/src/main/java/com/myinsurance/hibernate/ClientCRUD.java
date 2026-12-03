@@ -1,7 +1,9 @@
 package com.myinsurance.hibernate;
 
+import org.hibernate.query.NativeQuery;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import java.util.List;
 
 import com.myinsurance.hibernate.entity.Client;
 
@@ -21,12 +23,16 @@ public class ClientCRUD {
             //GET CLIENT
             getClient(1L);
             
+            //GET CLIENT BY VAT
+            getClientByVat("123456789");
+            
             //UPDATE CLIENT
             updateClient(1L, "2297011111");
             getClient(1L);
             
             //DELETE CLIENT
             deleteClient(1L);
+            getClient(1L);
             
             }
         finally{
@@ -76,6 +82,11 @@ public class ClientCRUD {
 
         try{
             Client c= ses.get(Client.class, cId);
+            
+            if (c == null) {
+                System.out.println("No client found with ID: " + cId);
+                return;
+            }
             
             System.out.println("Client found successfully:");
             System.out.println("ID: " + c.getClientId());
@@ -139,6 +150,44 @@ public class ClientCRUD {
                 trans.rollback();
             }
             throw new RuntimeException("Something went wrong in deleting"+ exc);
+        }
+        finally{
+            ses.close();
+        }
+    
+    }
+    
+    public static void getClientByVat(String inputVat){
+
+        Session ses= sf.openSession();
+
+        try{
+            //https://stackoverflow.com/questions/24862433/how-to-query-a-database-using-hibernate
+            //createSQLquery is in newer Java
+            String sql= "SELECT * FROM Client WHERE vat = :vat";
+            NativeQuery<Client> query = ses.createNativeQuery(sql, Client.class);
+            query.addEntity(Client.class);
+            query.setParameter("vat", inputVat);
+            
+            List<Client> clients = query.list();
+            
+            if (clients == null || clients.isEmpty()) {
+                System.out.println("No client found with VAT: " + inputVat);
+                return;
+            }
+            
+            Client c= clients.get(0);
+            
+            System.out.println("Client found successfully by VAT:");
+            System.out.println("ID: " + c.getClientId());
+            System.out.println("First Name: " + c.getFirstName());
+            System.out.println("Last Name: " + c.getLastName());
+            System.out.println("VAT: " + c.getVat());
+            System.out.println("Email: " + c.getEmail());
+            System.out.println("Phone: " + c.getPhone());
+        }
+        catch(RuntimeException exc){
+            throw new RuntimeException("Something went wrong in getting with VAT"+ exc);
         }
         finally{
             ses.close();
