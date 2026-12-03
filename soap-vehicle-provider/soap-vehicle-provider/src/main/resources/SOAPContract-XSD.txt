@@ -1,0 +1,18 @@
+The client sends a VIN.
+The provider returns vehicle information.
+
+REQUEST:
+
+<getVehicleDetailsRequest>
+    <vin>VIN000000000000001</vin>
+</getVehicleDetailsRequest>
+
+
+SUCCESS RESPONSE:
+
+<getVehicleDetailsResponse>
+    <vin>VIN000000000000001</vin>
+    <manufacturer>Volkswagen</manufacturer>
+    <model>Golf</model>
+    <year>2020</year>
+</getVehicleDetailsResponse>
