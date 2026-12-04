@@ -24,3 +24,10 @@ NOT FOUND RESPONSE:
 <getVehicleDetailsResponse>
     <found>false</found>
 </getVehicleDetailsResponse>
+
+INVALID VIN FAULT:
+
+<invalidVinFault>
+    <errorCode>INVALID_VIN</errorCode>
+    <errorMessage>VIN must contain exactly 17 characters</errorMessage>
+</invalidVinFault>

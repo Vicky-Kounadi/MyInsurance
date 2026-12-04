@@ -44,4 +44,15 @@
         </xsd:complexType>
     </xsd:element>
 
+<!-- https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/resources/wsdl/common.xsd -->
+<!-- INVALID VIN FAULT -->
+    <xsd:element name="invalidVinFault">
+    <xsd:complexType>
+        <xsd:sequence>
+            <xsd:element name="errorCode" type="xsd:string"/>
+            <xsd:element name="errorMessage" type="xsd:string"/>
+        </xsd:sequence>
+    </xsd:complexType>
+    </xsd:element>
+
 </xsd:schema>

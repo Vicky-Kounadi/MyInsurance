@@ -35,6 +35,10 @@
         <wsdl:part element="tns:getVehicleDetailsResponse" name="getVehicleOutput"/>
     </wsdl:message>
 
+    <wsdl:message name="invalidVinFault">
+        <wsdl:part element="tns:invalidVinFault" name="vinFault"/>
+    </wsdl:message>
+
 <!--PORTS-->
      <wsdl:portType name="VehiclePortType">
         <wsdl:operation name="getVehicleDetails">
@@ -42,6 +46,8 @@
             <wsdl:input  message="tns:getVehicleDetailsRequest" name="getVehicleDetailsRequest"/>
 
             <wsdl:output message="tns:getVehicleDetailsResponse" name="getVehicleDetailsResponse"/>
+
+            <wsdl:fault message="tns:invalidVinFault" name="invalidVinFault"/>
 
         </wsdl:operation>
     </wsdl:portType>
@@ -62,6 +68,10 @@
                 <wsdl:output name="getVehicleDetailsResponse">
                     <soap:body use="literal"/>
                 </wsdl:output>
+
+                <wsdl:fault name="invalidVinFault">
+                    <soap:fault use="literal"/>
+                </wsdl:fault>
 
         </wsdl:operation>
     </wsdl:binding>
