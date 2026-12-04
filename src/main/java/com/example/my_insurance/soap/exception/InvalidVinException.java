@@ -1,4 +1,4 @@
-package com.example.soap.exception;
+package com.example.my_insurance.soap.exception;
 
 import org.springframework.ws.soap.server.endpoint.annotation.FaultCode;
 import org.springframework.ws.soap.server.endpoint.annotation.SoapFault;

@@ -1,6 +1,6 @@
-package com.example.soap.model;
+package com.example.my_insurance.soap.model;
 
-import com.example.soap.exception.InvalidVinException;
+import com.example.my_insurance.soap.exception.InvalidVinException;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;

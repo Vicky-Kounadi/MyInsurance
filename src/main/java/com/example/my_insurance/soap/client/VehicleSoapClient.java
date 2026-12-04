@@ -1,11 +1,11 @@
-package com.example.soap.client;
+package com.example.my_insurance.soap.client;
 
 import org.springframework.stereotype.Component;
 import org.springframework.ws.client.core.WebServiceTemplate;
 import org.springframework.ws.soap.client.SoapFaultClientException;
 
-import com.example.soap.model.GetVehicleDetailsRequest;
-import com.example.soap.model.GetVehicleDetailsResponse;
+import com.example.my_insurance.soap.model.GetVehicleDetailsRequest;
+import com.example.my_insurance.soap.model.GetVehicleDetailsResponse;
 
 @Component
 public class VehicleSoapClient {

@@ -1,4 +1,4 @@
-package com.example.soap.model;
+package com.example.my_insurance.soap.model;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
@@ -7,7 +7,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 import java.time.Year;
 
-import com.example.soap.exception.InvalidVinException;
+import com.example.my_insurance.soap.exception.InvalidVinException;
 
 //Maps to <xsd:element name="getVehicleDetailsResponse"> -> vehicle.xsd
 @XmlRootElement(name = "getVehicleDetailsResponse", namespace = "http://myinsurance.com/VehicleService/schema")
