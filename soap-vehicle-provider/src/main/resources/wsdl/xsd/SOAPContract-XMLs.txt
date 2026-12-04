@@ -11,8 +11,16 @@ REQUEST:
 SUCCESS RESPONSE:
 
 <getVehicleDetailsResponse>
+    <found>true</found>
     <vin>VIN000000000000001</vin>
     <manufacturer>Volkswagen</manufacturer>
     <model>Golf</model>
     <year>2020</year>
+</getVehicleDetailsResponse>
+
+
+NOT FOUND RESPONSE:
+
+<getVehicleDetailsResponse>
+    <found>false</found>
 </getVehicleDetailsResponse>

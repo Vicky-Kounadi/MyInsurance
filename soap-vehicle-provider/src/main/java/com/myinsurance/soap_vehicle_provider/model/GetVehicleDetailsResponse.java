@@ -15,29 +15,33 @@ import java.time.Year;
 @XmlType(
     name      = "",
     namespace = "http://myinsurance.com/VehicleService/schema",
-    propOrder = { "vin", "manufacturer", "model", "year"}
+    propOrder = { "found", "vin", "manufacturer", "model", "year"}
 )
 public class GetVehicleDetailsResponse {
     
     //does the mapping to vin xml
-    @XmlElement(name = "vin", namespace = "http://myinsurance.com/VehicleService/schema", required = true)
+    @XmlElement(name = "found", namespace = "http://myinsurance.com/VehicleService/schema", required = true)
+    private boolean found;
+    
+    @XmlElement(name = "vin", namespace = "http://myinsurance.com/VehicleService/schema", required = false)
     private String vin;
     
-    @XmlElement(name = "manufacturer", namespace = "http://myinsurance.com/VehicleService/schema", required = true)
+    @XmlElement(name = "manufacturer", namespace = "http://myinsurance.com/VehicleService/schema", required = false)
     private String manufacturer;
     
-    @XmlElement(name = "model", namespace = "http://myinsurance.com/VehicleService/schema", required = true)
+    @XmlElement(name = "model", namespace = "http://myinsurance.com/VehicleService/schema", required = false)
     private String model;
     
-    @XmlElement(name = "year", namespace = "http://myinsurance.com/VehicleService/schema", required = true)
-    private int year;
+    @XmlElement(name = "year", namespace = "http://myinsurance.com/VehicleService/schema", required = false)
+    private Integer year;
     
     //constructor empty JAXB
     public GetVehicleDetailsResponse(){
     }
     
     //constructor
-    public GetVehicleDetailsResponse(String vin, String manufacturer, String model, int year){
+    public GetVehicleDetailsResponse(String vin, String manufacturer, String model, Integer year){
+        this.found = true;
         this.vin = vin;
         this.manufacturer = manufacturer;
         this.model = model;
@@ -45,6 +49,10 @@ public class GetVehicleDetailsResponse {
     }
     
     //setters
+    public void setFound(boolean found){
+        this.found = found;
+    }
+    
     public void setVin(String vin){
         if (vin==null || !vin.matches("^[A-HJ-NPR-Z0-9]{17}$")) {
             throw new IllegalArgumentException("VIN must contain exactly 17 alpharethmetic digits (excluding I, O, Q)");
@@ -66,7 +74,7 @@ public class GetVehicleDetailsResponse {
         this.model = model;
     }
     
-    public void setYear(int year){
+    public void setYear(Integer year){
         if(year <1885){
             throw new IllegalArgumentException("Manufacturing Year cannot be older than 1885");
         }
@@ -77,6 +85,10 @@ public class GetVehicleDetailsResponse {
     }
         
     //getters
+    public boolean getFound(){
+        return found; 
+    }
+    
     public String getVin(){
         return vin; 
     }
@@ -89,7 +101,7 @@ public class GetVehicleDetailsResponse {
         return model; 
     }
     
-    public int getYear(){
+    public Integer getYear(){
         return year; 
     }
 
