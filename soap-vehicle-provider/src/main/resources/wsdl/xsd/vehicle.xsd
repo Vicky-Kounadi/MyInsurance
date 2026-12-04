@@ -1,13 +1,13 @@
-<!-- Schema Header: https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/resources/wsdl/book.xsd -->
-<!-- Body: https://www.youtube.com/watch?v=1BjmZHRHDv0 -->
-<!-- Validity checks: https://stackoverflow.com/questions/38451816/how-to-create-a-xsd-schema-for-this-soap-envelope-xml -->
-
 <xsd:schema
         xmlns:xsd="http://www.w3.org/2001/XMLSchema"
         
         xmlns:tns="http://myinsurance.com/VehicleService/schema"
         targetNamespace="http://myinsurance.com/VehicleService/schema"
         elementFormDefault="qualified">
+
+<!-- Schema Header: https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/resources/wsdl/book.xsd -->
+<!-- Body: https://www.youtube.com/watch?v=1BjmZHRHDv0 -->
+<!-- Validity checks: https://stackoverflow.com/questions/38451816/how-to-create-a-xsd-schema-for-this-soap-envelope-xml -->
 
 <!-- Validations for format -->
     <xs:simpleType name="VinValid">

@@ -1,6 +1,6 @@
-<!-- Blueprint: https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/resources/wsdl/GetBook.wsdl -->
-
 <?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Blueprint: https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/resources/wsdl/GetBook.wsdl -->
 
 <wsdl:definitions
     xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
