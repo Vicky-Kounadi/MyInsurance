@@ -7,20 +7,20 @@
 
 <!-- Schema Header: https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/resources/wsdl/book.xsd -->
 <!-- Body: https://www.youtube.com/watch?v=1BjmZHRHDv0 -->
-<!-- Validity checks: https://stackoverflow.com/questions/38451816/how-to-create-a-xsd-schema-for-this-soap-envelope-xml -->
+<!-- Validity checks: https://stackoverflow.com/questions/38451816/how-to-create-a-xs-schema-for-this-soap-envelope-xml -->
 
 <!-- Validations for format -->
-    <xs:simpleType name="VinValid">
-            <xs:restriction base="xs:string">
-                <xs:length value="17"/>
-            </xs:restriction>
-    </xs:simpleType>
+    <xsd:simpleType name="VinValid">
+            <xsd:restriction base="xsd:string">
+                <xsd:length value="17"/>
+            </xsd:restriction>
+    </xsd:simpleType>
 
-    <xs:simpleType name="YearValid">
-            <xs:restriction base="xs:int">
-                <xs:minExclusive value="1885"/>
-            </xs:restriction>
-    </xs:simpleType>
+    <xsd:simpleType name="YearValid">
+            <xsd:restriction base="xsd:int">
+                <xsd:minExclusive value="1885"/>
+            </xsd:restriction>
+    </xsd:simpleType>
 
 <!-- CLIENT REQUEST -->
     <xsd:element name="getVehicleDetailsRequest">
