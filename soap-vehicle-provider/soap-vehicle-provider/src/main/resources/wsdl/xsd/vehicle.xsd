@@ -4,8 +4,9 @@
 
 <xsd:schema
         xmlns:xsd="http://www.w3.org/2001/XMLSchema"
-        xmlns:tns="http://myinsurance.com/vehicle/schema"
-        targetNamespace="http://myinsurance.com/vehicle/schema"
+        
+        xmlns:tns="http://myinsurance.com/VehicleService/schema"
+        targetNamespace="http://myinsurance.com/VehicleService/schema"
         elementFormDefault="qualified">
 
 <!-- Validations for format -->

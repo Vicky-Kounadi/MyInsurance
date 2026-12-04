@@ -1,0 +1,76 @@
+<!-- Blueprint: https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/resources/wsdl/GetBook.wsdl -->
+
+<?xml version="1.0" encoding="UTF-8"?>
+
+<wsdl:definitions
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+
+    xmlns:tns="http://myinsurance.com/VehicleService/schema"
+    targetNamespace="http://myinsurance.com/VehicleService/schema"
+    name="VehicleServices">
+    <!-- Above my not-a-real website for the service -->
+
+
+<!--TYPES-->
+    <wsdl:types>
+        <xsd:schema>
+            <xsd:import
+                    namespace="http://myinsurance.com/VehicleService/schema"
+                    schemaLocation="xsd/vehicle.xsd"/>
+        </xsd:schema>
+    </wsdl:types>
+
+
+<!--MESSAGES-->
+    <!-- Request message/ client -> server -->
+    <wsdl:message name="getVehicleDetailsRequest">
+        <wsdl:part element="tns:getVehicleDetailsRequest" name="getVehicleInput"/>
+    </wsdl:message>
+
+    <!-- Response message/ server -> client -->
+    <wsdl:message name="getVehicleDetailsResponse">
+        <!-- "In this target namespace tns /our website look for..." -->
+        <wsdl:part element="tns:getVehicleDetailsResponse" name="getVehicleOutput"/>
+    </wsdl:message>
+
+<!--PORTS-->
+     <wsdl:portType name="VehiclePortType">
+        <wsdl:operation name="getVehicleDetails">
+
+            <wsdl:input  message="tns:getVehicleDetailsRequest" name="getVehicleDetailsRequest"/>
+
+            <wsdl:output message="tns:getVehicleDetailsResponse" name="getVehicleDetailsResponse"/>
+
+        </wsdl:operation>
+    </wsdl:portType>
+
+<!--BINDING-->
+    <wsdl:binding name="VehicleBinding" type="tns:VehiclePortType">
+        <soap:binding
+                style="document"
+                transport="http://schemas.xmlsoap.org/soap/http"/>
+
+        <wsdl:operation name="getVehicleDetails">
+            <soap:operation soapAction="GetVehicle"/>
+
+                <wsdl:input name="getVehicleDetailsRequest">
+                    <soap:body use="literal"/>
+                </wsdl:input>
+
+                <wsdl:output name="getVehicleDetailsResponse">
+                    <soap:body use="literal"/>
+                </wsdl:output>
+
+        </wsdl:operation>
+    </wsdl:binding>
+
+<!--SERVICE-->
+    <wsdl:service name="VehicleService">
+        <wsdl:port binding="tns:VehicleBinding" name="VehiclePort">
+            <soap:address location="http://localhost:8081/ws"/>
+        </wsdl:port>
+    </wsdl:service>
+
+</wsdl:definitions>
