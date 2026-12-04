@@ -18,7 +18,7 @@
 
     <xsd:simpleType name="YearValid">
             <xsd:restriction base="xsd:int">
-                <xsd:minExclusive value="1885"/>
+                <xsd:minInclusive value="1885"/>
             </xsd:restriction>
     </xsd:simpleType>
 

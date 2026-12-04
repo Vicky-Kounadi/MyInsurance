@@ -1,6 +1,6 @@
 //Blueprint: https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/java/com/bookservice/springserver/config/WebServiceConfig.java
 
-package com.myinsurance.soap_vehicle_provider;
+package com.myinsurance.soap_vehicle_provider.config;
 
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.ApplicationContext;
