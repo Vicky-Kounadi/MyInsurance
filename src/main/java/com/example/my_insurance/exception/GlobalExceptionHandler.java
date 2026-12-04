@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.ws.soap.client.SoapFaultClientException;
 
 import com.example.my_insurance.dto.response.ApiErrorResponse;
 
@@ -52,6 +53,19 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
             .status(HttpStatus.CONFLICT)
+            .body(error);
+    }
+    
+    //SOAP CLIENT EXCEPTION - INVALID VIN
+    @ExceptionHandler(SoapFaultClientException.class)
+    public ResponseEntity<ApiErrorResponse> handleSoapFault(SoapFaultClientException ex) {
+        ApiErrorResponse error = new ApiErrorResponse(
+            400,
+            "Bad Request",
+            ex.getFaultStringOrReason()
+        );
+        return ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
             .body(error);
     }
     

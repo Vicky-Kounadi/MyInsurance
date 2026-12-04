@@ -1,0 +1,58 @@
+<xsd:schema
+        xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+        
+        xmlns:tns="http://myinsurance.com/VehicleService/schema"
+        targetNamespace="http://myinsurance.com/VehicleService/schema"
+        elementFormDefault="qualified">
+
+<!-- Schema Header: https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/resources/wsdl/book.xsd -->
+<!-- Body: https://www.youtube.com/watch?v=1BjmZHRHDv0 -->
+<!-- Validity checks: https://stackoverflow.com/questions/38451816/how-to-create-a-xs-schema-for-this-soap-envelope-xml -->
+
+<!-- Validations for format -->
+    <xsd:simpleType name="VinValid">
+            <xsd:restriction base="xsd:string">
+                <xsd:length value="17"/>
+            </xsd:restriction>
+    </xsd:simpleType>
+
+    <xsd:simpleType name="YearValid">
+            <xsd:restriction base="xsd:int">
+                <xsd:minInclusive value="1885"/>
+            </xsd:restriction>
+    </xsd:simpleType>
+
+<!-- CLIENT REQUEST -->
+    <xsd:element name="getVehicleDetailsRequest">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="vin" type="tns:VinValid"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+
+<!-- PROVIDEER RESPONSE -->
+    <xsd:element name="getVehicleDetailsResponse">
+        <xsd:complexType>
+            <xsd:sequence>
+            <xsd:element name="found" type="xsd:boolean"/>
+                <xsd:element name="vin" type="tns:VinValid" minOccurs="0"/>
+                <xsd:element name="manufacturer" type="xsd:string" minOccurs="0"/>
+                <xsd:element name="model" type="xsd:string" minOccurs="0"/>
+                <xsd:element name="year" type="tns:YearValid" minOccurs="0"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+
+<!-- https://github.com/ZamirOsmenaj/soap-bookservice/blob/main/springboot/spring-book-server/src/main/resources/wsdl/common.xsd -->
+<!-- INVALID VIN FAULT -->
+    <xsd:element name="invalidVinFault">
+    <xsd:complexType>
+        <xsd:sequence>
+            <xsd:element name="errorCode" type="xsd:string"/>
+            <xsd:element name="errorMessage" type="xsd:string"/>
+        </xsd:sequence>
+    </xsd:complexType>
+    </xsd:element>
+
+</xsd:schema>
