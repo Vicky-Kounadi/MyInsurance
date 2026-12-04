@@ -21,11 +21,13 @@ public class VehicleSoapClient {
 
         GetVehicleDetailsRequest request = new GetVehicleDetailsRequest(vin);
         
+        /*The try-catch returns null and i get empty response in rest
         try{
             return (GetVehicleDetailsResponse) webServiceTemplate.marshalSendAndReceive(request);
         } catch (SoapFaultClientException e) {
             System.out.println("SOAP Fault: " + e.getFaultStringOrReason());
             return null;
-        }
+        }*/
+        return (GetVehicleDetailsResponse) webServiceTemplate.marshalSendAndReceive(request);
     }
 }
