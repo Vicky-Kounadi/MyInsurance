@@ -7,6 +7,8 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 import java.time.Year;
 
+import com.myinsurance.soap_vehicle_provider.exception.InvalidVinException;
+
 //Maps to <xsd:element name="getVehicleDetailsResponse"> -> vehicle.xsd
 @XmlRootElement(name = "getVehicleDetailsResponse", namespace = "http://myinsurance.com/VehicleService/schema")
 //Map fields directly
@@ -55,7 +57,7 @@ public class GetVehicleDetailsResponse {
     
     public void setVin(String vin){
         if (vin==null || !vin.matches("^[A-HJ-NPR-Z0-9]{17}$")) {
-            throw new IllegalArgumentException("VIN must contain exactly 17 alpharethmetic digits (excluding I, O, Q)");
+            throw new InvalidVinException("VIN must contain exactly 17 alpharethmetic digits (excluding I, O, Q)");
         }
         this.vin = vin;
     }

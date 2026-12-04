@@ -5,6 +5,7 @@ import jakarta.annotation.PostConstruct;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.myinsurance.soap_vehicle_provider.exception.InvalidVinException;
 import com.myinsurance.soap_vehicle_provider.model.GetVehicleDetailsResponse;
 
 @Service
@@ -43,7 +44,7 @@ public class VehicleService {
     
     public GetVehicleDetailsResponse getVehicleByVin(String vin){
         if(vin==null || !vin.matches("^[A-HJ-NPR-Z0-9]{17}$")) {
-            throw new IllegalArgumentException("VIN must contain exactly 17 alpharethmetic digits (excluding I, O, Q)");
+            throw new InvalidVinException("VIN must contain exactly 17 alpharethmetic digits (excluding I, O, Q)");
         }
         GetVehicleDetailsResponse resp= myVehicles.get(vin);
         

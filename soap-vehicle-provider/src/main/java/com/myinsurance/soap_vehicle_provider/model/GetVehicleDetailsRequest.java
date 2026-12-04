@@ -1,5 +1,7 @@
 package com.myinsurance.soap_vehicle_provider.model;
 
+import com.myinsurance.soap_vehicle_provider.exception.InvalidVinException;
+
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
@@ -34,7 +36,7 @@ public class GetVehicleDetailsRequest {
     //setters
     public void setVin(String vin){
         if (vin==null || !vin.matches("^[A-HJ-NPR-Z0-9]{17}$")) {
-            throw new IllegalArgumentException("VIN must contain exactly 17 alpharethmetic digits (excluding I, O, Q)");
+            throw new InvalidVinException("VIN must contain exactly 17 alpharethmetic digits (excluding I, O, Q)");
         }
         this.vin = vin;
     }
