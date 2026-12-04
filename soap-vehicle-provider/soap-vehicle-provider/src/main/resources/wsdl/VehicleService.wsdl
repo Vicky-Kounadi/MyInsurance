@@ -9,7 +9,7 @@
 
     xmlns:tns="http://myinsurance.com/VehicleService/schema"
     targetNamespace="http://myinsurance.com/VehicleService/schema"
-    name="VehicleServices">
+    name="VehicleService">
     <!-- Above my not-a-real website for the service -->
 
 
